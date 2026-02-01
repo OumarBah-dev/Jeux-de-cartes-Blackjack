@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="build-all" default="run" basedir=".">
+    
+    <!-- Déclaration des répertoires -->
+    <property name="cartes.dir" value="cartes"/>
+    <property name="blackjack.dir" value="blackjack"/>
+
+    <!-- ==================== Target de construction pour Cartes ==================== -->
+    <target name="cartes" description="Compile cartes">
+        <ant dir="${cartes.dir}" target="dist"/>
+    </target>
+
+    <!-- ==================== Target de construction pour Blackjack ==================== -->
+    <target name="blackjack" depends="cartes" description="Compile blackjack">
+        <ant dir="${blackjack.dir}" target="dist"/>
+    </target>
+
+    <!-- ==================== Build complet de tous les projets ==================== -->
+    <target name="build" depends="cartes, blackjack">
+        <echo message="Tous les projets sont construits !"/>
+    </target>
+
+    <!-- ==================== Clean complet de tous les projets ==================== -->
+   <target name="clean" description="Nettoie tous les répertoires de construction">
+        <ant dir="${cartes.dir}" target="clean"/>
+        <ant dir="${blackjack.dir}" target="clean"/>
+    </target>
+
+    <!-- ==================== Test Target ==================== -->
+    <!-- <target name="test" depends="clean,compile">
+        <junit fork="true" printsummary="on" haltonfailure="false" showoutput="true" logfailedtests="true">
+            <classpath>
+                <pathelement location="${build.test.home}"/>
+                <pathelement location="${build.home}"/>
+                <fileset dir="${lib.home}">
+                    <include name="**/*.jar"/>
+                </fileset>
+            </classpath>
+
+            <formatter type="brief" usefile="false"/>
+
+            <batchtest todir="${test.report.home}">
+                <fileset dir="${build.test.home}">
+                    <include name="**/Test*.class"/>
+                </fileset>
+            </batchtest>
+        </junit>
+    </target> -->
+
+    <!-- ==================== Run Target pour Blackjack ==================== -->
+   <target name="run" depends="blackjack" description="Lance l'application Blackjack">
+        <java jar="${blackjack.dir}/dist/blackjack-0.1.jar" fork="true"/>
+    </target>
+
+</project>

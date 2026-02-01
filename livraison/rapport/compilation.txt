@@ -1,0 +1,24 @@
+=====================Compilation===========================
+
+javac -d livraison/blackjack/build livraison/blackjack/src/blackjack/*.java livraison/cartes/src/cartes/*.java livraison/blackjack/src/controller/*.java livraison/blackjack/src/view/*.java livraison/cartes/src/observer/*.java
+
+=========================Execution====================
+
+java -cp livraison/blackjack/build  blackjack.Main
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

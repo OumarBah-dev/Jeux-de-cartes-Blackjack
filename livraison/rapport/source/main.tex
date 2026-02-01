@@ -1,0 +1,313 @@
+\documentclass[a4paper, 12pt]{article}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{lipsum}
+\usepackage{geometry}
+\usepackage{titlepic}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{caption} 
+\usepackage{adjustbox}
+\renewcommand{\thesection}{\arabic{section}}
+\usepackage[colorlinks=true, pdfborder={0 0 0}, linkcolor=black, urlcolor=cyan]{hyperref}
+
+\begin{document}
+
+% PAGE DE TITRE
+    \begin{titlepage}
+        \centering
+        \includegraphics[width=0.4\textwidth]{img/images.png}\\
+        \vspace{0.5cm}
+
+        {\large Université de Caen Normandie\\[0.3cm]}
+        {\large Licence 3 Informatique \\[1.5cm]}
+        
+        {\LARGE \textbf{Devoir de contrôle continu en }\\ [0.5cm]}
+        {\LARGE \textit{Méthodes de conception}} \\[0.5cm]
+        {\LARGE \textbf{\og{} Jeux de cartes, Blackjack\fg{}} \\[1.5cm]}
+    
+        \textbf{\textit{Auteurs :}} \\[0.5cm]
+        \begin{center}
+            \begin{tabular}{|c|l|c|}
+                \hline
+                \textbf{N°} & \textbf{Nom et Prénom} & \textbf{Numéro} \\
+                \hline 1 & BAH Kadiatou Bobo & 22308530 \\
+                \hline 2 & SIBY Amadou & 22211936 \\
+                \hline 3 & BAH Oumar & 22409261 \\
+                \hline 4 & DIALLO Hammady II & 22409301 \\
+                \hline
+            \end{tabular}
+        \end{center}
+
+        \vspace{0.6cm}
+        \textbf{\textit{Chargé du TP :}} \\[0.3cm]
+        M. LETELLIER Guillaume
+        
+        \vfill
+        {\Large \textbf{\today}}
+    \end{titlepage}
+
+    \tableofcontents
+    \newpage
+
+% INTRODUCTION
+
+    \section{Introduction}
+
+Dans le cadre de notre module \emph{Méthodes de conception}, nous avons réalisé une version complète du célèbre jeu de cartes Blackjack. Ce projet nous a permis de mettre en œuvre une architecture modulaire suivant rigoureusement le pattern MVC (Model-View-Controller) et de développer une interface utilisateur intuitive avec Swing, supportant à la fois des joueurs humains et des intelligences artificielles.
+
+Notre implémentation du Blackjack propose plusieurs fonctionnalités avancées : choix du type de jeu (32 ou 52 cartes), gestion d'historique des parties, système de mise et banque, ainsi qu'une intelligence artificielle dotée d'une stratégie adaptive. Ce rapport présente l'architecture technique de notre projet, les patterns de conception utilisés, les expérimentations réalisées et les perspectives d'amélioration.
+
+% CONTEXTE ET OBJECTIFS
+
+\subsection{Contexte du projet et Objectifs}
+
+    Nous avons utilisé une organisation claire qui sépare les responsabilités comme suit : \\
+    \textbf{Modèle} : Le cœur du jeu de Blackjack contenant les règles, la gestion des cartes, des joueurs et de la partie. Cette couche est totalement indépendante de la vue et du contrôleur. \\
+    \textbf{Vue} : L'interface utilisateur et les composants graphiques qui affichent les cartes, l’état du jeu, les mises et l’historique. \\
+    \textbf{Contrôleur} : Le médiateur entre le modèle et la vue, gère les actions de l’utilisateur et orchestre la logique du jeu.
+
+    \vspace{0.5cm}
+    Voir ci-dessous les classes constituer dans des differents packages.
+    \begin{figure}[H]
+        \adjustbox{left=1cm}{
+            \includegraphics[width=1.1\textwidth]{img/dia.png}
+        }
+        \caption{Diagramme de classe UML du projet Blackjack}
+        \label{fig:mvc_blackjack}
+    \end{figure}
+
+    \vspace{0.5cm}
+    Pour mieux comprendre l’enchaînement des interactions, le diagramme de séquence ci-dessous présente le flux associé à l’action de tirer une carte
+    \begin{figure}[H]
+        \adjustbox{left=1cm}{
+            \includegraphics[width=1\textwidth]{img/seq_dia.png}
+        }
+        \caption{Diagramme de sequence du flux tirer une carte}
+        \label{fig:mvc_blackjack}
+    \end{figure}
+
+\subsection{Description des packages et les classes}
+\subsubsection{Couche Modèle}
+
+La couche modèle représente l’ensemble des données, règles et mécanismes internes du Blackjack. Elle est pensée pour être totalement indépendante, permettant ainsi une utilisation identique en mode console et en mode graphique.
+
+Elle contient les classes suivantes :
+
+\begin{itemize}
+    \item \textbf{Carte} : Représente une carte à jouer (valeur et couleur). Cette classe provient du package \texttt{cartes}, séparé du projet principal, ce qui renforce la modularité.
+    
+    \item \textbf{Paquet} : Gère l’ensemble des cartes disponibles pour la partie. Il est instancié via \textbf{FactoryPaquet} permettant de choisir un jeu de 32 ou 52 cartes.
+    
+    \item \textbf{Blackjack} : Classe principale orchestrant les règles du jeu : distribution des cartes, vérification des scores , dépassement, victoire ou défaite.
+    
+    \item \textbf{Partie} : Représente une partie complète incluant les tours de jeu, les mises, l'historique et l’état de la banque.
+    
+    \item \textbf{AbstractJoueur} : Classe abstraite qui factorise les attributs communs des joueurs (main, mise, état, score).
+    
+    \item \textbf{JoueurHumain}, \textbf{JoueurIA}, \textbf{JoueurCroupier} : Implémentations concrètes des types de joueurs, chacune avec une logique spécifique.
+    
+    \item \textbf{StrategieIA} et \textbf{StrategieAdaptive} : Utilisation du pattern Strategy permettant à l’IA de choisir des actions selon un comportement constant ou adaptatif.
+    
+    \item \textbf{Actions} : Enum définissant les actions possibles : tirer, rester, doubler, etc.
+    
+    \item \textbf{Banque} : Gère les mises, gains et pertes ainsi que l’équilibre financier des joueurs.
+\end{itemize}
+
+\subsubsection{Couche Vue}
+
+Cette couche est responsable de tout l’affichage graphique réalisé en Swing. Elle observe le modèle via le patron \textbf{Observer} (fourni dans le package \texttt{observer} du projet cartes).
+
+Les classes principales sont :
+
+\begin{itemize}
+    \item \textbf{VueBlackjackGUI} : Fenêtre principale affichant les cartes des joueurs, la zone de mise et les boutons d’action.
+    \item \textbf{PanelPlateau} : Affiche graphiquement les mains du joueur et du croupier.
+    \item \textbf{PanelMise} : Gère l’affichage et l’interaction avec les mises.
+    \item \textbf{PanelBoutons} : Propose les actions disponibles (Tirer, Rester, Doubler…).
+    \item \textbf{VuePaquet}, \textbf{VuePaquetVisible}, \textbf{VuePaquetCache} : Vues spécialisées du paquet de cartes.
+    \item \textbf{DialogMise}, \textbf{DialogHistorique}, \textbf{StartDialog} : Fenêtres contextuelles interactives pour paramétrer la partie.
+\end{itemize}
+
+\subsubsection{Couche Contrôleur}
+
+Le contrôleur assure la communication entre le modèle et la vue en suivant parfaitement le pattern MVC.
+
+\begin{itemize}
+    \item \textbf{BlackjackController} : Contrôleur principal qui gère les actions des joueurs et ajuste le modèle.
+    \item \textbf{ControleurPiocheVersPaquet} et \textbf{ControleurChoixCarteVersPaquet} : Gèrent des interactions spécifiques liées à la manipulation visuelle des cartes.
+    \item \textbf{MainClass} (console) et \textbf{MainGUI} (graphique) contenu dans le  \textbf{Main} Point d’entrée du jeu selon le mode sélectionné.
+\end{itemize}
+
+Le flux logique est le suivant :
+
+\begin{enumerate}
+    \item L’utilisateur interagit avec un bouton ou une carte.
+    \item Le contrôleur interprète cette action.
+    \item Le modèle est mis à jour (distribution, score, état).
+    \item La vue est notifiée grâce au pattern Observer.
+\end{enumerate}
+
+\subsection{Fonctionnalités implémentées}
+Voici les différentes implémentations majeures du projet :
+
+\subsubsection{Gestion complète du Blackjack}
+Le moteur de jeu prend en charge :
+
+\begin{itemize}
+    \item le calcul des scores (as compté 1 ou 11),
+    \item les dépassements (bust) de score,
+    \item les actions classiques : TIRER, RESTER, DOUBLER...,
+    \item le comportement automatique du croupier (TIRER jusqu’à 17),
+    \item la gestion des gains et pertes via la classe Banque.
+\end{itemize}
+
+\subsubsection{Algorithmes de jeu — Intelligence Artificielle}
+L’IA dispose d'un stratégie qui lui permet de joueur les meilleurs coup.
+\begin{enumerate}
+    \item \textbf{Stratégie classique (StrategieIA)} :  C'est un interface qui definit  une methode \texttt{deciderAction}  qui sera utiliser par le joueurIA qui prend des decisions.
+    \item \textbf{Stratégie adaptative (StrategieAdaptive)} : Calcule le score du joueur en fonction de la carte visible du croupier, et de la valeur de l'AS (1 ou 11), chercher à déterminer la main (molle ou dur)
+\end{enumerate}
+
+\subsubsection{Personnalisation du jeu}
+Le joueur à la possibilité de configurer :
+\begin{itemize}
+    \item le type de paquet : 32, 52 cartes ou persionalisé,
+    \item le mode d'affichage : console ou graphique,
+    \item le type de joueur : IA, Humain ou Croupier automatique,
+    \item la mise des joueur humain à chaque tour,
+    \item l’historique des parties précédentes.
+\end{itemize}
+
+\subsection{Patterns de conception utilisés}
+
+Dans ce projet, plusieurs patrons de conception ont été employés afin d’assurer une architecture claire, extensible et maintenable.
+
+\begin{itemize}
+    \item \textbf{Observer} : Utilisé pour synchroniser automatiquement la vue avec le modèle. Dès qu’un changement survient dans le modèle (tirage de carte, mise à jour du score, fin de manche), les vues correspondantes sont notifiées et se mettent à jour sans intervention du contrôleur.
+
+    \item \textbf{Strategy} : Employé pour la gestion des comportements de l’IA. Chaque stratégie (\textit{StrategieIA}, \textit{StrategieAdaptive}) encapsule un comportement distinct, offrant une grande extensibilité pour ajouter de nouvelles façons de jouer.
+
+    \item \textbf{Factory} : Le \textit{FactoryPaquet} permet de générer des paquets de cartes différents (32 ou 52 cartes) sans modifier le reste de l’architecture. Cela illustre l’application d’un pattern de création pour réduire les dépendances.
+\end{itemize}
+
+\section{Expérimentations et Usages}
+
+\subsection{Lancement de l’application}
+
+Pour lancer l'application, se placer dans le dossier \og{}\textbf{livraison}\fg{} puis exécuter : 
+\textbf{ant run} pour lancer la fenêtre principale, afin de pouvoir choisir le mode du jeu (console ou graphique).
+\begin{figure}[H]
+    \adjustbox{left=1cm}{
+        \includegraphics[width=1.1\textwidth]{img/lancement.png}
+    }
+    \caption{Le point de rentrer principale}
+    \label{fig:mvc_blackjack}
+\end{figure}
+    
+\textbf{Note : } Juste \textbf{ant run } en étant dans \texttt{livraison} sur à compiler et executer tout le projet en commançant par le \texttt{package carte} puis \texttt{package blackjack}.
+Mais c'est possible égalent de compiler un à un tout en se déplaçant dans les dossier respectives dans \texttt{cartes} et \texttt{blackjack} puis executer les commandes suivantes :
+\begin{enumerate}
+    \item \textbf{ant init} : Initialise le projet.
+    \item \textbf{ant compile} : Compile les classes.
+    \item \textbf{ant run} : Pour lancer l’application 
+    \item \textbf{ant javadoc} : Génère la documentation.
+    \item \textbf{ant packaging} : Produit les fichiers jar.
+\end{enumerate}
+
+Encore un fois \texttt{ant run} permet d'executer tous les commandes précedentes. 
+
+\subsection{Lancement des tests unitaires}
+Pour lancer les testes unitaires, il faut se placer dans le dossier \og{}\textbf{livraison/cartes} ou \textbf{livraison/blackjack} \fg{} puis lancer : \textbf{ant test} pour executer les testes des chaque package
+
+
+\subsection{Démonstration de l’interface graphique}
+
+L'application propose une interface graphique complète développée en Swing. Cette interface reprend l’ensemble des fonctionnalités du mode console tout en offrant une présentation plus intuitive et interactive du jeu.
+
+
+\subsubsection{Une illustration de l'interface graphique}
+Au lancement, si vous souhaitez joueur en mode \textit{graphique}, après avoir configurer le plateau du jeu en cliquant sur le bouton \textbf{LANCER}, en fonction du nombre de joueur et du type de jeu (32, 52 ou jeu personnalisé), il sera visible sur l’écran l'affichage des cartes et actions disponibles.
+
+\begin{itemize}
+    \item la main du croupier (avec carte cachée),
+    \item les mains des joueurs (humains et/ou IA),
+    \item les boutons d’actions : \textit{Tirer, Rester, Doubler, Abandonner, Historique}
+    \item le solde du joueur ou des joueurs et de la banque.
+\end{itemize}
+
+\begin{center}
+    \includegraphics[width=0.95\textwidth]{img/jeu.png}
+    \captionof{figure}{Déroulement du jeu : joueurs humain, IA et Croupier}
+\end{center}
+
+\subsubsection{Historique complet des parties}
+Une fenêtre dédiée répertorie toutes les manches jouées :
+\begin{itemize}
+    \item les numéro des differents parties,
+    \item le nom des joueurs, leur mise et leur solde,
+    \item les scores du jeu de chaque joueur ainsi que le resultat,
+    \item En fin le solde de la banque disponible après chaque partie.
+\end{itemize}
+
+L'utilisateur peut ainsi consulter les performances de la session du jeu.
+
+\begin{center}
+\includegraphics[width=1\textwidth]{img/history.png}
+\captionof{figure}{Historique de toutes les parties jouées}
+\end{center}
+
+
+\section{Conclusion}
+
+Ce projet nous a permis d’acquérir une expérience solide en conception logicielle orientée objet, en architecture MVC et en interaction graphique.
+
+Les défis majeurs incluent :
+\begin{itemize}
+    \item \textbf{Synchronisation modèle-vue} grâce au pattern Observer.
+    \item \textbf{Implémentation de l’IA} avec stratégies évolutives.
+    \item \textbf{Gestion du paquet de cartes} externalisé dans un module indépendant.
+\end{itemize}
+
+\subsection{Réalisations majeures}
+
+\begin{itemize}
+    \item Architecture modulaire, claire et documentée
+    \item IA performante et évolutive
+    \item Interface graphique fluide et intuitive
+    \item Documentation Javadoc complète
+\end{itemize}
+
+\subsection{Améliorations futures}
+\begin{enumerate}
+    \item  Mode réseau / multijoueur : Permettre à plusieurs joueurs de rejoindre une partie en ligne 
+    \item  IA avancée : Une amélioration de l'IA afin qu'il prend en compte des cartes restantes, profiling du joueur
+    \item  Thèmes graphiques : Apparence personnalisable pour l’interface
+\end{enumerate}
+
+\vspace{5cm}
+\begin{thebibliography}{9}
+
+    \bibitem{gamma} 
+    Gamma, E., Helm, R., Johnson, R., \& Vlissides, J. (1994). 
+    \textit{Design Patterns: Elements of Reusable Object-Oriented Software}. 
+    Addison-Wesley.
+
+    \vspace{0.3cm}
+    \bibitem{uml}
+    Booch, G., Rumbaugh, J., \& Jacobson, I. (2005).
+    \textit{The Unified Modeling Language User Guide}.
+    Addison-Wesley.
+    \\[0.1cm]
+    (Utilisé pour la modélisation de notre diagramme UML.)
+
+\end{thebibliography}
+
+
+\end{document}
